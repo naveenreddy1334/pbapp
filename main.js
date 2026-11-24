@@ -141,6 +141,9 @@ function minimizeDigiCamControlWindowSoon() {
 // CameraControlCmd.exe is used per photo and digiCamControl is never launched.
 const DIGICAM_PORT = 5513;
 let hiderProcess = null;
+// Set to true to push digiCamControl's window off-screen automatically.
+// Off by default: the operator minimizes digiCamControl by hand once.
+const AUTO_HIDE_DIGICAM = false;
 
 function getDslrEngine() {
   try { return (loadConfig().dslr.engine || 'live'); } catch (e) { return 'live'; }
@@ -234,7 +237,7 @@ async function ensureDigiCamControlRunning() {
   const { bundledMainExe, hasBundled } = resolveDigiCamPaths();
   if (!hasBundled) return;
 
-  startWindowHider();
+  if (AUTO_HIDE_DIGICAM) startWindowHider();
   if (digiCamControlProcess && !digiCamControlProcess.killed) return;
 
   const alreadyRunning = await isDigiCamControlAlreadyRunning();

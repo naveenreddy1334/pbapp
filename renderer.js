@@ -91,6 +91,8 @@ window.api.onPrintQueueUpdate((jobs) => {
 
 function applyOperatorModeUI() {
   document.getElementById('btn-settings').classList.toggle('hidden', !!config.operatorMode);
+  document.getElementById('btn-layout').classList.toggle('hidden', !!config.operatorMode);
+  document.getElementById('btn-kiosk').classList.toggle('hidden', !!config.operatorMode);
 }
 
 let unlockTaps = [];
@@ -376,5 +378,35 @@ document.getElementById('btn-share-close').addEventListener('click', () => {
 document.getElementById('btn-settings').addEventListener('click', () => {
   window.api.openSettings();
 });
+
+// ---- Layout mode (Auto / Tall / Wide) and fullscreen kiosk ----
+const LAYOUT_KEY = 'boothLayout';
+const LAYOUT_ORDER = ['auto', 'portrait', 'landscape'];
+const LAYOUT_LABEL = { auto: 'AUTO', portrait: 'TALL', landscape: 'WIDE' };
+const btnLayout = document.getElementById('btn-layout');
+const btnKiosk = document.getElementById('btn-kiosk');
+let layoutMode = 'auto';
+try { layoutMode = localStorage.getItem(LAYOUT_KEY) || 'auto'; } catch (e) {}
+if (!LAYOUT_ORDER.includes(layoutMode)) layoutMode = 'auto';
+
+function applyLayout() {
+  const tallWindow = window.innerHeight > window.innerWidth;
+  const wantTall = layoutMode === 'portrait' || (layoutMode === 'auto' && tallWindow);
+  document.body.classList.toggle('is-portrait', wantTall);
+  document.body.classList.toggle('stage', wantTall && !tallWindow);
+  btnLayout.textContent = LAYOUT_LABEL[layoutMode];
+  btnLayout.title = 'Layout: ' + LAYOUT_LABEL[layoutMode] + ' (tap to change)';
+}
+btnLayout.addEventListener('click', () => {
+  layoutMode = LAYOUT_ORDER[(LAYOUT_ORDER.indexOf(layoutMode) + 1) % LAYOUT_ORDER.length];
+  try { localStorage.setItem(LAYOUT_KEY, layoutMode); } catch (e) {}
+  applyLayout();
+});
+btnKiosk.addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+});
+window.addEventListener('resize', applyLayout);
+applyLayout();
 
 init();

@@ -520,3 +520,113 @@ body::after {
 }
 .error-toast.hidden { display: none; }
 .error-toast button { background: none; border: none; color: #fecaca; font-size: 1.2rem; cursor: pointer; }
+
+
+/* ===== LAYOUT MODES: Auto / Tall (portrait) / Wide (landscape) + FULLSCREEN =====
+   JS (renderer.js) adds body.is-portrait when the tall layout is wanted, and
+   body.stage when the tall layout is forced inside a wide window (preview). */
+:root { --u: 1vw; }
+body.stage {
+  --u: .5625vh;
+  width: 56.25vh;
+  margin: 0 auto;
+  transform: translateZ(0);
+}
+html:has(body.stage) { background: #15130f; }
+
+.tool-btn { width: 64px; font: 700 .62rem "Courier New", monospace; letter-spacing: .5px; padding: 0; }
+#btn-layout { right: 61px; }
+#btn-kiosk { right: 133px; font-size: 1.3rem; }
+
+/* ---- tall layout ---- */
+body.is-portrait { background-attachment: scroll;
+}
+body.is-portrait .gear-btn { top: calc(2 * var(--u)); right: calc(2 * var(--u)); width: calc(9 * var(--u)); height: calc(9 * var(--u)); max-width: 90px; max-height: 90px; font-size: calc(5 * var(--u));
+}
+body.is-portrait .operator-unlock-zone { width: calc(14 * var(--u)); height: calc(14 * var(--u));
+}
+body.is-portrait .screen { height: 100vh; gap: 1.4vh; padding: 2vh calc(4 * var(--u)) 3vh;
+}
+body.is-portrait #screen-camera { justify-content: flex-start;
+}
+body.is-portrait .booth-header { height: 15vh; flex-shrink: 0;
+}
+body.is-portrait .booth-logo { left: calc(2 * var(--u)); transform: rotate(-5deg) scale(1.5); transform-origin: left top; top: 1vh;
+}
+body.is-portrait .retro-title { top: 6.6vh; font-size: calc(7.2 * var(--u)); letter-spacing: calc(.8 * var(--u));
+}
+body.is-portrait .camera-sign { top: 11.8vh; font-size: calc(2.1 * var(--u)); padding: .7vh calc(4 * var(--u));
+}
+body.is-portrait .camera-intro { width: calc(92 * var(--u)); margin-top: 1vh; margin-bottom: calc(2 * var(--u)); min-height: 8vh; display: flex; align-items: center; justify-content: center;
+}
+body.is-portrait .camera-intro h1 { font-size: calc(11.5 * var(--u));
+}
+body.is-portrait .camera-intro .crown { width: calc(9 * var(--u)); height: calc(6.5 * var(--u)); top: calc(-5.5 * var(--u)); right: 14%;
+}
+body.is-portrait .intro-arrow { width: calc(10 * var(--u)); height: calc(9 * var(--u)); left: calc(2 * var(--u)); bottom: calc(-6 * var(--u));
+}
+body.is-portrait .intro-dashes { right: calc(9 * var(--u)); top: 3vh;
+}
+body.is-portrait .intro-smiley { width: calc(9 * var(--u)); height: calc(9 * var(--u)); right: calc(1 * var(--u)); bottom: calc(-6 * var(--u));
+}
+body.is-portrait .booth-layout { grid-template-columns: minmax(0, 1fr); gap: 0;
+}
+body.is-portrait .left-decoration,
+body.is-portrait .right-decoration { display: none;
+}
+body.is-portrait .preview-frame { width: calc(92 * var(--u)); height: 50vh; transform: none; padding: calc(1.6 * var(--u)); border-width: 4px; box-shadow: 12px 12px 0 #14252c;
+}
+body.is-portrait .preview-label { font-size: calc(2 * var(--u)); left: calc(2.4 * var(--u)); bottom: calc(.5 * var(--u));
+}
+body.is-portrait .preview-corner { width: calc(3 * var(--u)); height: calc(3 * var(--u));
+}
+body.is-portrait .preview-light { width: calc(1.6 * var(--u)); height: calc(1.6 * var(--u)); right: calc(2 * var(--u)); bottom: calc(2 * var(--u));
+}
+body.is-portrait #video,
+body.is-portrait #dslr-live { object-fit: cover;
+}
+body.is-portrait .dslr-status { font-size: calc(2.4 * var(--u));
+}
+body.is-portrait .btn { padding: 2.2vh calc(6 * var(--u)); font-size: calc(3.4 * var(--u));
+}
+body.is-portrait .btn.big { padding: 2.2vh calc(6 * var(--u)); font-size: calc(3.4 * var(--u));
+}
+body.is-portrait #btn-take { width: calc(84 * var(--u)); min-width: 0; margin-top: 1vh; padding: 2.4vh calc(6 * var(--u)); font-size: calc(8 * var(--u)); gap: calc(3 * var(--u)); border-width: 5px; box-shadow: 8px 8px 0 #16252b, inset 0 2px 0 rgba(255,255,255,.24);
+}
+body.is-portrait .camera-icon { width: calc(8 * var(--u)); height: calc(6.2 * var(--u)); flex: 0 0 calc(8 * var(--u));
+}
+body.is-portrait #screen-preview { justify-content: center; gap: 3vh;
+}
+body.is-portrait #preview-canvas { max-width: calc(90 * var(--u)); max-height: 64vh;
+}
+body.is-portrait .copies-row { gap: calc(5 * var(--u)); font-size: calc(3.6 * var(--u));
+}
+body.is-portrait #copies-count { font-size: calc(6 * var(--u)); min-width: calc(8 * var(--u));
+}
+body.is-portrait .btn.round { width: calc(12 * var(--u)); height: calc(12 * var(--u)); font-size: calc(7 * var(--u)); max-width: 130px; max-height: 130px;
+}
+body.is-portrait .controls { gap: calc(3 * var(--u)); width: calc(92 * var(--u));
+}
+body.is-portrait .controls .btn { flex: 1; padding: 3vh calc(2 * var(--u)); font-size: calc(5 * var(--u)); border-width: 4px;
+}
+body.is-portrait #countdown-overlay .countdown-label { font-size: calc(6 * var(--u));
+}
+body.is-portrait #countdown-overlay .countdown-number { font-size: calc(38 * var(--u)); min-width: 0; -webkit-text-stroke-width: 6px;
+}
+body.is-portrait .printing-status { font-size: calc(6 * var(--u));
+}
+body.is-portrait .share-card { padding: calc(5 * var(--u)); border-radius: calc(3 * var(--u));
+}
+body.is-portrait .share-card h2 { font-size: calc(6 * var(--u));
+}
+body.is-portrait .share-card img { width: calc(60 * var(--u)); height: calc(60 * var(--u));
+}
+body.is-portrait .dim-text { font-size: calc(2.8 * var(--u));
+}
+body.is-portrait .error-toast { font-size: calc(2.8 * var(--u)); max-width: calc(90 * var(--u)); bottom: 4vh;
+}
+
+body.is-portrait .tool-btn { width: calc(14 * var(--u)); max-width: none; font-size: calc(2.1 * var(--u)); }
+body.is-portrait #btn-layout { right: calc(12 * var(--u)); }
+body.is-portrait #btn-kiosk { right: calc(26.5 * var(--u)); font-size: calc(5 * var(--u)); }
+body.is-portrait .camera-intro, body.is-portrait .booth-layout, body.is-portrait #btn-take, body.is-portrait .dslr-status { flex-shrink: 0; }
