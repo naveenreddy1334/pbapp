@@ -379,6 +379,13 @@ function initTemplateTab() {
     drawLayoutPreview();
   });
 
+  $('btn-remove-template').addEventListener('click', async () => {
+    await persist({ template: { ...config.template, path: '' } });
+    $('template-path').textContent = 'No template uploaded.';
+    await loadTemplatePreview();
+    drawLayoutPreview();
+  });
+
   $('template-opacity').addEventListener('input', (e) => { $('v-opacity').textContent = e.target.value; });
   $('template-opacity').addEventListener('change', async (e) => {
     await persist({ template: { ...config.template, opacity: Number(e.target.value) } });

@@ -93,6 +93,7 @@ function applyOperatorModeUI() {
   document.getElementById('btn-settings').classList.toggle('hidden', !!config.operatorMode);
   document.getElementById('btn-layout').classList.toggle('hidden', !!config.operatorMode);
   document.getElementById('btn-kiosk').classList.toggle('hidden', !!config.operatorMode);
+  document.getElementById('btn-mode').classList.toggle('hidden', !!config.operatorMode);
 }
 
 let unlockTaps = [];
@@ -260,9 +261,33 @@ function captureFrame() {
 }
 
 async function composeAndShowPreview(photoImageOrCanvas) {
-  renderComposition(previewCanvas, photoImageOrCanvas, templateImageEl, config);
+  renderComposition(previewCanvas, photoImageOrCanvas, templateImageEl, effectiveConfig());
   lastComposedDataUrl = previewCanvas.toDataURL('image/jpeg', 0.92);
   showScreen('preview');
+  showPreviewUpright(photoImageOrCanvas);
+}
+
+// LANDSCAPE prints sideways on the portrait sheet; on screen show it the right way up (landscape).
+function showPreviewUpright(photo) {
+  const st = previewCanvas.style;
+  const iw = (photo && (photo.naturalWidth || photo.width)) || 0;
+  const ih = (photo && (photo.naturalHeight || photo.height)) || 0;
+  const turned = photoMode === 'landscape' && iw > ih && previewCanvas.height > previewCanvas.width * 1.2;
+  if (!turned) {
+    st.transform = st.width = st.height = st.margin = st.maxWidth = st.maxHeight = '';
+    return;
+  }
+  const ratio = previewCanvas.height / previewCanvas.width;       // e.g. 1.5
+  const maxW = document.body.clientWidth * 0.9;
+  const maxH = window.innerHeight * 0.55;
+  const vw = Math.min(maxW, maxH * ratio);                         // visible width on screen
+  const vh = vw / ratio;                                           // visible height on screen
+  st.maxWidth = 'none';
+  st.maxHeight = 'none';
+  st.width = vh + 'px';
+  st.height = vw + 'px';
+  st.margin = ((vh - vw) / 2) + 'px ' + ((vw - vh) / 2) + 'px';
+  st.transform = 'rotate(-90deg)';
 }
 
 document.getElementById('btn-take').addEventListener('click', async () => {
@@ -408,5 +433,37 @@ btnKiosk.addEventListener('click', () => {
 });
 window.addEventListener('resize', applyLayout);
 applyLayout();
+
+// ---- Photo type: LANDSCAPE (turned sideways, full sheet) / PORTRAIT (upright, full sheet) ----
+const MODE_KEY = 'boothPhotoMode';
+const btnMode = document.getElementById('btn-mode');
+let photoMode = 'landscape';
+try { photoMode = localStorage.getItem(MODE_KEY) || 'landscape'; } catch (e) {}
+if (photoMode !== 'landscape' && photoMode !== 'portrait') photoMode = 'landscape';
+
+function effectiveConfig() {
+  if (config.template && config.template.path) return config;   // template loaded: use the photo box from Settings
+  const W = config.paper.widthMM, H = config.paper.heightMM;
+  if (photoMode === 'landscape') {
+    return { ...config,
+      paper: { ...config.paper, orientation: 'landscape' },
+      layout: { ...config.layout, xMM: 0, yMM: 0, photoWidthMM: W, photoHeightMM: H, marginMM: 0 } };
+  }
+  return { ...config,
+    paper: { ...config.paper, orientation: 'portrait' },
+    layout: { ...config.layout, xMM: 0, yMM: 0, photoWidthMM: W, photoHeightMM: H, marginMM: 0 } };
+}
+function applyPhotoMode() {
+  btnMode.textContent = photoMode === 'landscape' ? 'LANDSCAPE' : 'PORTRAIT';
+  btnMode.title = 'Photo type: ' + btnMode.textContent + ' (tap to change)';
+  document.body.classList.toggle('mode-landscape', photoMode === 'landscape');
+  document.body.classList.toggle('mode-portrait', photoMode === 'portrait');
+}
+btnMode.addEventListener('click', () => {
+  photoMode = photoMode === 'landscape' ? 'portrait' : 'landscape';
+  try { localStorage.setItem(MODE_KEY, photoMode); } catch (e) {}
+  applyPhotoMode();
+});
+applyPhotoMode();
 
 init();

@@ -1,5 +1,13 @@
 const DPI = 300;
 
+// A landscape photo placed in a tall (portrait) photo box is turned sideways to fill it.
+// 'cover' = fills the box fully (may trim a little); 'contain' = whole photo, may leave bars.
+// true  = landscape photo turned sideways to fill the sheet (wide group photos)
+// false = normal portrait print (photo stays upright, centre of the picture fills the sheet)
+const ROTATE_LANDSCAPE = true;
+const ROTATE_FIT = 'cover';
+const ROTATE_DEG = 90; // use -90 to turn the other way
+
 function mmToPx(mm) {
   return Math.round((mm / 25.4) * DPI);
 }
@@ -26,7 +34,21 @@ function renderComposition(canvas, photoImage, templateImage, config) {
   const boxH = mmToPx(layout.photoHeightMM);
 
   const drawPhoto = () => {
-    if (photoImage) drawImageFit(ctx, photoImage, boxX, boxY, boxW, boxH, 'cover');
+    if (!photoImage) return;
+    const iw = photoImage.naturalWidth || photoImage.width;
+    const ih = photoImage.naturalHeight || photoImage.height;
+    if (paper.orientation === 'landscape' && iw > ih && boxH > boxW * 1.2) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(boxX, boxY, boxW, boxH);
+      ctx.clip();
+      ctx.translate(boxX + boxW / 2, boxY + boxH / 2);
+      ctx.rotate((ROTATE_DEG * Math.PI) / 180);
+      drawImageFit(ctx, photoImage, -boxH / 2, -boxW / 2, boxH, boxW, ROTATE_FIT);
+      ctx.restore();
+    } else {
+      drawImageFit(ctx, photoImage, boxX, boxY, boxW, boxH, 'cover');
+    }
   };
   const drawTemplate = () => {
     if (!templateImage) return;

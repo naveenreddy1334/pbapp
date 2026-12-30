@@ -630,3 +630,14 @@ body.is-portrait .tool-btn { width: calc(14 * var(--u)); max-width: none; font-s
 body.is-portrait #btn-layout { right: calc(12 * var(--u)); }
 body.is-portrait #btn-kiosk { right: calc(26.5 * var(--u)); font-size: calc(5 * var(--u)); }
 body.is-portrait .camera-intro, body.is-portrait .booth-layout, body.is-portrait #btn-take, body.is-portrait .dslr-status { flex-shrink: 0; }
+
+/* ---- photo type button (GROUP / POLAROID) ---- */
+#btn-mode { right: 205px; width: 76px; }
+body.is-portrait #btn-mode { right: calc(41 * var(--u)); width: calc(17 * var(--u)); }
+
+/* ---- live preview follows the LANDSCAPE / PORTRAIT button (shows what will print) ---- */
+body.mode-landscape .preview-frame { height: min(540px, 56vh); width: auto; aspect-ratio: 3 / 2; max-width: 100%; }
+body.mode-portrait .preview-frame { height: min(540px, 56vh); width: auto; aspect-ratio: 2 / 3; max-width: 100%; }
+body.mode-landscape.is-portrait .preview-frame { width: calc(92 * var(--u)); height: auto; aspect-ratio: 3 / 2; }
+body.mode-portrait.is-portrait .preview-frame { height: 54vh; width: auto; aspect-ratio: 2 / 3; }
+body.mode-landscape #dslr-live, body.mode-portrait #dslr-live { object-fit: cover; }

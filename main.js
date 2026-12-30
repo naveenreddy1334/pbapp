@@ -33,6 +33,7 @@ function createMainWindow() {
     width: 1000,
     height: 760,
     show: false,
+    fullscreen: process.argv.includes('--fullscreen'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -41,6 +42,16 @@ function createMainWindow() {
     }
   });
   mainWindow.loadFile('index.html');
+  // F11 toggles real fullscreen (hides the Windows taskbar). Esc leaves it.
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    if (input.key === 'F11') {
+      mainWindow.setFullScreen(!mainWindow.isFullScreen());
+      event.preventDefault();
+    } else if (input.key === 'Escape' && mainWindow.isFullScreen()) {
+      mainWindow.setFullScreen(false);
+    }
+  });
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
     startupTimer.windowShown = Date.now();
